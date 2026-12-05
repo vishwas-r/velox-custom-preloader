@@ -1,69 +1,75 @@
 <?php
-
 /**
- * @link              https://vishwas.me/
- * @since             1.0.0
- * @package           PreloadX_Custom_Preloader
- *
- * @wordpress-plugin
- * Plugin Name:       PreloadX - Custom Preloader
- * Plugin URI:        https://github.com/vishwas-r/preloadx-custom-preloader
- * Description:       Customize your WordPress site's preloader with multiple CSS preloaders and flexible background options, including colors, gradients, or images, with adjustable foreground colors.
- * Version:           1.1.0
+ * Plugin Name:       VeloX – Custom Preloader
+ * Plugin URI:        https://veloxsoft.net/
+ * Description:       Fast pure-CSS WordPress preloader with 21 styles, frosted glass backdrop blur, full-screen live preview, smooth page transitions, and smart display rules.
+ * Version:           2.0.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
  * Author:            Vishwas R
  * Author URI:        https://vishwas.me/
- * License:           GPL-2.0+
- * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       preloadx-custom-preloader
  * Domain Path:       /languages
- */
-
-// If this file is called directly, abort.
-if ( !defined( 'WPINC' ) ) exit;
-
-// Define plugin constants
-define( 'PRELOADX_CUSTOM_PRELOADER_VERSION', '1.1.0' );
-
-/**
- * The code that runs during plugin activation.
- * This action is documented in includes/class-preloadx-custom-preloader-activator.php
- */
-function preloadx_cp_activate() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-preloadx-custom-preloader-activator.php';
-	Preloadx_Cp_5199_Activator::activate();
-}
-
-/**
- * The code that runs during plugin deactivation.
- * This action is documented in includes/class-preloadx-custom-preloader-deactivator.php
- */
-function preloadx_cp_deactivate_plugin() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-preloadx-custom-preloader-deactivator.php';
-	Preloadx_Cp_5199_Deactivator::deactivate();
-}
-
-register_activation_hook( __FILE__, 'preloadx_cp_activate' );
-register_deactivation_hook( __FILE__, 'preloadx_cp_deactivate_plugin' );
-
-/**
- * The core plugin class that is used to define internationalization,
- * admin-specific hooks, and public-facing site hooks.
- */
-require plugin_dir_path( __FILE__ ) . 'includes/class-preloadx-custom-preloader.php';
-
-/**
- * Begins execution of the plugin.
  *
- * Since everything within the plugin is registered via hooks,
- * then kicking off the plugin from this point in the file does
- * not affect the page life cycle.
- *
- * @since    1.0.0
+ * @package VeloX\Preloader
  */
-function preloadx_cp_run() {
 
-	$plugin = new Preloadx_Cp_5199();
-	$plugin->run();
+use VeloX\Preloader\Plugin;
 
+defined( 'ABSPATH' ) || exit;
+
+define( 'VELOX_PRELOADER_VERSION', '2.0.0' );
+define( 'VELOX_PRELOADER_FILE', __FILE__ );
+define( 'VELOX_PRELOADER_DIR', plugin_dir_path( __FILE__ ) );
+define( 'VELOX_PRELOADER_URL', plugin_dir_url( __FILE__ ) );
+define( 'VELOX_PRELOADER_BASENAME', plugin_basename( __FILE__ ) );
+
+// Preserve legacy v1.x version constant safely if third-party code inspects it.
+if ( ! defined( 'PRELOADX_CUSTOM_PRELOADER_VERSION' ) ) {
+	define( 'PRELOADX_CUSTOM_PRELOADER_VERSION', VELOX_PRELOADER_VERSION ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Legacy v1.x constant alias.
 }
-preloadx_cp_run();
+
+/**
+ * Built-in PSR-4 autoloader for VeloX\Preloader\ namespace.
+ * Enables zero-dependency execution without running Composer in production.
+ */
+spl_autoload_register(
+	static function ( string $class_name ): void {
+		$prefix   = 'VeloX\\Preloader\\';
+		$base_dir = VELOX_PRELOADER_DIR . 'includes/';
+		$len      = strlen( $prefix );
+
+		if ( strncmp( $prefix, $class_name, $len ) !== 0 ) {
+			return;
+		}
+
+		$relative_class = substr( $class_name, $len );
+		$file           = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
+
+		if ( file_exists( $file ) ) {
+			require_once $file;
+		}
+	}
+);
+
+register_activation_hook( VELOX_PRELOADER_FILE, array( Plugin::class, 'activate' ) );
+
+if ( ! function_exists( 'velox_preloader' ) ) {
+	/**
+	 * Main plugin instance accessor.
+	 *
+	 * @return Plugin
+	 */
+	function velox_preloader(): Plugin {
+		return Plugin::instance();
+	}
+}
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		velox_preloader()->boot();
+	}
+);

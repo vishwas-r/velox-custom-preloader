@@ -1,0 +1,6 @@
+vendor/
+node_modules/
+*.zip
+scratch/
+.DS_Store
+Thumbs.db

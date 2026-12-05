@@ -1,0 +1,14 @@
+.git/
+.gitignore
+.distignore
+*.zip
+vendor/
+node_modules/
+tests/
+scratch/
+phpcs.xml.dist
+composer.json
+composer.lock
+README.md
+readme.md
+images/

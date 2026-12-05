@@ -1,0 +1,20 @@
+{
+  "name": "velox/custom-preloader",
+  "description": "VeloX – Custom Preloader for WordPress. Pure-CSS animated loaders, live full-screen preview studio, smooth page transitions, frequency controls, and smart exclusions.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Vishwas R",
+      "homepage": "https://vishwas.me/"
+    }
+  ],
+  "require": {
+    "php": ">=7.4"
+  },
+  "autoload": {
+    "psr-4": {
+      "VeloX\\Preloader\\": "src/includes/"
+    }
+  }
+}
